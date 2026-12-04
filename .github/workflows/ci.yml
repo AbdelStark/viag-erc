@@ -1,0 +1,36 @@
+# Runs the exact checks in `make check`, plus dual-compiler Solidity verification (0.8.20 and 0.8.28).
+# Refresh a pin: gh api repos/<owner>/<action>/commits/<tag> --jq .sha
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.10.1
+      - run: forge fmt --check
+      - run: forge build --use 0.8.20
+      - run: forge build --use 0.8.28
+      - run: forge test -vvv
+      - run: forge snapshot --check
+      - run: python3 scripts/check_hygiene.py

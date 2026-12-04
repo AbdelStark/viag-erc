@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you reference this specification or software, please cite it as below."
+title: "VIAG: Verifiable Inference and Action Gating for Ethereum"
+abstract: "Draft Ethereum Request for Comments (ERC) specification, canonical EIP-712 claim library, assurance class taxonomy, synchronous and asynchronous verifier interfaces, and reference withdrawal gate."
+type: software
+authors:
+  - family-names: "Bakhta"
+    given-names: "Abdelhamid"
+repository-code: "https://github.com/AbdelStark/viag-erc"
+url: "https://github.com/AbdelStark/viag-erc"
+license: CC0-1.0
+version: "0.1.0"
+date-released: "2026-12-04"
+keywords:
+  - ai-verification
+  - verifiable-inference
+  - zkml
+  - ethereum
+  - smart-contracts
+  - zero-knowledge-proofs
