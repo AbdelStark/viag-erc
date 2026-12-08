@@ -108,7 +108,7 @@ An accepted `InferenceClaim` is an execution integrity binding, not an AI safety
 
 | Path | Contents |
 | --- | --- |
-| [`erc/erc-draft.md`](erc/erc-draft.md) | Submission-ready EIP-1 / `eipw` Draft ERC specification (`193` lines) |
+| [`erc/erc-draft.md`](erc/erc-draft.md) | Submission-ready EIP-1 / `eipw` Draft ERC specification (`209` lines) |
 | [`erc/ethereum-magicians-post.md`](erc/ethereum-magicians-post.md) | Standalone Fellowship of Ethereum Magicians discussion starter |
 | [`erc/companion-notes.md`](erc/companion-notes.md) | Co-author brief, `ethereum/ERCs` PR checklist, Sekisho mapping, and five open design questions |
 | [`src/VerifiableInference.sol`](src/VerifiableInference.sol) | Normative Solidity `^0.8.20` enums, `InferenceClaim`, `InferenceClaims` library, and ERC-165 interfaces |
