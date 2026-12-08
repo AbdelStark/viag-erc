@@ -17,7 +17,7 @@ make check
 - `make check` passes (`forge fmt --check`, `forge build`, `forge test -vv`, `forge snapshot --check`, and `python3 scripts/check_hygiene.py`).
 - Both `forge build --use 0.8.20` and `forge build --use 0.8.28` succeed without errors.
 - Every new binding or state rule ships with a negative-control test in [test/VerifiableInference.t.sol](test/VerifiableInference.t.sol) that fails without the check. If gas changes intentionally, run `make gas` and commit the updated `.gas-snapshot`.
-- Edits to [erc/erc-draft.md](erc/erc-draft.md) obey `ethereum/ERCs` `eipw` rules: exact preamble order, 8 mandatory H2 sections, `./eip-<N>.md` links on first mention only, no backticked `EIP-N` or `ERC-N` spans, and no external URLs outside `rfc-editor.org` (put external benchmarks and repository links in [erc/companion-notes.md](erc/companion-notes.md)).
+- Specification edits belong upstream in [ethereum/ERCs#2340](https://github.com/ethereum/ERCs/pull/2340); keep `src/VerifiableInference.sol` and `src/reference/` aligned with the published draft.
 - Prose uses plain active-voice sentences with zero em dashes or en dashes, and every number states its unit, formula, conditions, and source. See [AGENTS.md](AGENTS.md) for the full house rules.
 
 ## Commits and licensing

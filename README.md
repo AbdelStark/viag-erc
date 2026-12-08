@@ -6,20 +6,21 @@
 Model-agnostic EIP-712 claim binding, explicit verification assurance classes, synchronous and asynchronous settlement, and liveness-safe action gates.</p>
 
 <a href="https://github.com/AbdelStark/viag-erc/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/AbdelStark/viag-erc/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white"></a>
-<a href="erc/erc-draft.md"><img alt="Draft ERC specification" src="https://img.shields.io/badge/status-Draft%20ERC-1B3BFF?style=for-the-badge"></a>
+<a href="https://github.com/ethereum/ERCs/pull/2340"><img alt="Draft ERC PR" src="https://img.shields.io/badge/status-Draft%20ERC%20PR%20%232340-1B3BFF?style=for-the-badge"></a>
+<a href="https://ethereum-magicians.org/t/erc-tbd-verifiable-inference-and-action-gating/30687"><img alt="Ethereum Magicians discussion" src="https://img.shields.io/badge/discussion-Ethereum%20Magicians-6F42C1?style=for-the-badge"></a>
 <a href="LICENSE.md"><img alt="CC0-1.0 licence" src="https://img.shields.io/badge/licence-CC0--1.0-0B0B0B?style=for-the-badge"></a>
 <br>
 <a href="src/VerifiableInference.sol"><img alt="Solidity 0.8.20 to 0.8.28" src="https://img.shields.io/badge/solidity-0.8.20%20to%200.8.28-363636?style=for-the-badge&logo=solidity&logoColor=white"></a>
 <a href="foundry.toml"><img alt="Tested with Foundry" src="https://img.shields.io/badge/tested%20with-Foundry-FFBF00?style=for-the-badge"></a>
-<a href="erc/erc-draft.md"><img alt="Requires ERC-165 and EIP-712" src="https://img.shields.io/badge/requires-ERC--165%20%7C%20EIP--712-1B3BFF?style=for-the-badge"></a>
+<a href="https://github.com/ethereum/ERCs/pull/2340"><img alt="Requires ERC-165 and EIP-712" src="https://img.shields.io/badge/requires-ERC--165%20%7C%20EIP--712-1B3BFF?style=for-the-badge"></a>
 
 <p>
 <a href="#quickstart"><b>Quickstart</b></a> ·
 <a href="#how-it-works"><b>How it works</b></a> ·
 <a href="#proof-size-and-gas-bounds"><b>Proof-size and gas bounds</b></a> ·
 <a href="#limits"><b>Limits</b></a> ·
-<a href="erc/erc-draft.md"><b>Draft ERC</b></a> ·
-<a href="erc/companion-notes.md"><b>Companion brief</b></a>
+<a href="https://github.com/ethereum/ERCs/pull/2340"><b>Draft ERC (PR #2340)</b></a> ·
+<a href="https://ethereum-magicians.org/t/erc-tbd-verifiable-inference-and-action-gating/30687"><b>Ethereum Magicians</b></a>
 </p>
 
 <img src="docs/assets/viag-architecture.svg" alt="VIAG architecture diagram showing InferenceClaim hashing into an EIP-712 claimDigest, verification via IInferenceVerifier or IAsyncInferenceVerifier returning AssuranceClass, and state transitions in IInferenceActionGate." width="100%">
@@ -28,7 +29,11 @@ Model-agnostic EIP-712 claim binding, explicit verification assurance classes, s
 
 Smart contracts increasingly act on offchain machine learning classifiers, risk models, and language models to screen bridge withdrawals, filter modular smart account executions, settle agentic escrows, and back onchain validation registries. Existing Ethereum proposals either tie verification to NFT minting ([ERC-7007](https://eips.ethereum.org/EIPS/eip-7007)), coordinate agent discovery while leaving the underlying proof check open ([ERC-8004](https://eips.ethereum.org/EIPS/eip-8004)), or hardcode mutable SNARK verification keys ([ERC-7992](https://eips.ethereum.org/EIPS/eip-7992)).
 
-VIAG defines a minimal, proving-system-agnostic verification boundary extracted from [Sekisho](https://github.com/Lucid-Computing/sekisho). One consumer contract works unchanged across direct SNARK circuits, recursive zkVM wrappers, multi-transaction batch aggregators, optimistic fraud-proof assertions, hardware enclaves, and institutional signers, while keeping every trust assumption explicit in contract logic. Status: Draft ERC specification and un-audited reference contracts (`v0.1.0`).
+VIAG defines a minimal, proving-system-agnostic verification boundary extracted from the [Sekisho](https://github.com/Lucid-Computing/sekisho) prototype. One consumer contract works unchanged across direct SNARK circuits, recursive zkVM wrappers, multi-transaction batch aggregators, optimistic fraud-proof assertions, hardware enclaves, and institutional signers, while keeping every trust assumption explicit in contract logic.
+
+- Draft ERC specification: [ethereum/ERCs#2340](https://github.com/ethereum/ERCs/pull/2340)
+- Discussion thread: [Ethereum Magicians](https://ethereum-magicians.org/t/erc-tbd-verifiable-inference-and-action-gating/30687)
+- Status: Draft ERC and un-audited Solidity reference contracts (`v0.1.0`)
 
 > [!IMPORTANT]
 > **Scope and non-claims.** Verifying an `InferenceClaim` establishes only that a committed model produced a committed output on a committed input under a committed numerical policy. It does not establish model recall, feature completeness, or resistance to adaptive offline search over public weights, and the reference contracts in [`src/reference/`](src/reference/) have not been independently audited; see [Limits](#limits).
@@ -54,18 +59,18 @@ forge test -vv
 make check
 ```
 
-Expected output from `make check` (format check, build, unit + negative-control + stateful invariant suites, gas snapshot check, and specification hygiene check):
+Expected output from `make check` (format check, build, unit + negative-control + stateful invariant suites, gas snapshot check, and repository hygiene check):
 
 ```text
 Compiler run successful!
 Ran 2 test suites: 17 tests passed, 0 failed, 0 skipped (17 total tests)
 python3 scripts/check_hygiene.py
-Hygiene check passed across 31 file(s).
+Hygiene check passed across 26 file(s).
 ```
 
 ## How it works
 
-Full normative rules live in [`erc/erc-draft.md`](erc/erc-draft.md) and [`src/VerifiableInference.sol`](src/VerifiableInference.sol). VIAG separates verifiable inference into four composable layers:
+Full normative rules live in the [Draft ERC (ethereum/ERCs#2340)](https://github.com/ethereum/ERCs/pull/2340) and [`src/VerifiableInference.sol`](src/VerifiableInference.sol). VIAG separates verifiable inference into four composable layers:
 
 1. Canonical `InferenceClaim` and EIP-712 `claimDigest`. A consumer contract constructs `(modelCommitment, inputCommitment, outputCommitment, policyCommitment, context)` from its own state and hashes it with `INFERENCE_CLAIM_TYPEHASH`. Splitting `inputCommitment` from `outputCommitment` supports both feed-forward tensor classifiers and causal token-sequence language models. Including `policyCommitment` pins quantization scales, lookup bit-widths, or greedy exact-match decoding rules so non-associative IEEE 754 floating-point reductions cannot flip outputs across hardware targets. `context` supports single-use action replay protection (`actionContext(consumer, actionId)`) and stateless content-addressed reuse (`bytes32(0)`). Because `claimDigest` equals EIP-712 `hashStruct(claim)`, hardware wallets, ERC-1271 multisigs, and TEE enclaves sign all five named commitments directly.
 2. Machine-readable `AssuranceClass` taxonomy. `IInferenceVerifier.verifyInference(claimDigest, evidence)` executes via `STATICCALL` and returns `(bool valid, AssuranceClass assurance)` across `Unverified (0)`, `ValidityProof (1)`, `WrappedValidityProof (2)`, `Optimistic (3)`, `TeeAttested (4)`, and `SignerAttested (5)`. Distinguishing `ValidityProof` from `WrappedValidityProof` exposes the expanded trusted computing base of replaying a native C++ or Rust verifier inside a RISC-V zkVM wrapped in BN254 Groth16. Distinguishing `TeeAttested` and `SignerAttested` prevents an attestation from passing a gate configured for cryptographic validity proofs. Consumers enforce acceptable classes with a `uint8` bitmask check that always clears bit `0` (`Unverified`).
@@ -74,7 +79,7 @@ Full normative rules live in [`erc/erc-draft.md`](erc/erc-draft.md) and [`src/Ve
 
 ## Proof-size and gas bounds
 
-All figures below apply Ethereum mainnet rules active after Pectra and Fusaka: [EIP-2028](https://eips.ethereum.org/EIPS/eip-2028) (`4` gas/zero byte, `16` gas/non-zero byte), [EIP-7623](https://eips.ethereum.org/EIPS/eip-7623) (`10` gas/token floor where `tokens = zero_bytes + 4 * nonzero_bytes`, binding at `40` gas/non-zero byte when `exec < 24 * nonzero_bytes + 6 * zero_bytes`), and [EIP-7825](https://eips.ethereum.org/EIPS/eip-7825) (`2^24 = 16,777,216` single-transaction gas cap, `418,905` max non-zero calldata bytes; `131,072`-byte `devp2p` `txMaxSize`). Full derivations sit in [`docs/research-systems.md`](docs/research-systems.md).
+All figures below apply Ethereum mainnet rules active after Pectra and Fusaka: [EIP-2028](https://eips.ethereum.org/EIPS/eip-2028) (`4` gas/zero byte, `16` gas/non-zero byte), [EIP-7623](https://eips.ethereum.org/EIPS/eip-7623) (`10` gas/token floor where `tokens = zero_bytes + 4 * nonzero_bytes`, binding at `40` gas/non-zero byte when `exec < 24 * nonzero_bytes + 6 * zero_bytes`), and [EIP-7825](https://eips.ethereum.org/EIPS/eip-7825) (`2^24 = 16,777,216` single-transaction gas cap, `418,905` max non-zero calldata bytes; `131,072`-byte `devp2p` `txMaxSize`).
 
 | Payload or route | Bytes (`N`, 100% NZ) | EIP-2028 gas | EIP-7623 floor | Typical `exec` gas | Total L1 tx gas (`21k + max`) | L1 calldata route |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
@@ -100,23 +105,19 @@ An accepted `InferenceClaim` is an execution integrity binding, not an AI safety
 
 ## Relationship to Sekisho and adjacent ERCs
 
-- [Sekisho](https://github.com/Lucid-Computing/sekisho) is the end-to-end bridge withdrawal gate whose architecture (`SekishoGate`, `PromptCodec`, `ZkVmVerifier`, `AttestedVerifier`, invariants `S1` to `S5`) directly informed VIAG; see [`erc/companion-notes.md`](erc/companion-notes.md) section 3 for the 1-to-1 component mapping.
+- [Sekisho](https://github.com/Lucid-Computing/sekisho) is the bridge withdrawal gate prototype whose architecture (`SekishoGate`, `PromptCodec`, `ZkVmVerifier`, `AttestedVerifier`, invariants `S1` to `S5`) informed VIAG.
 - [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) coordinates agent identity, reputation, and validation calls (`validationResponse` logs a `0` to `100` `uint8` from `validatorAddress`). VIAG plugs underneath an ERC-8004 `validatorAddress` contract to verify the inference proof, enforce an acceptable `AssuranceClass` bitmask, and commit `claimDigest` and `assurance` into the validation record.
-- [ERC-7579](https://eips.ethereum.org/EIPS/eip-7579) modular account validators/hooks can implement `IInferenceActionGate` to screen executions, and [ERC-7007](https://eips.ethereum.org/EIPS/eip-7007) NFT contracts can delegate `verify` to `IInferenceVerifier` with pinned model and policy commitments. Full comparisons (including ERC-7992 and `ethereum/ERCs` PR `#1771`) sit in [`docs/research-landscape.md`](docs/research-landscape.md).
+- [ERC-7579](https://eips.ethereum.org/EIPS/eip-7579) modular account validators/hooks can implement `IInferenceActionGate` to screen executions, and [ERC-7007](https://eips.ethereum.org/EIPS/eip-7007) NFT contracts can delegate `verify` to `IInferenceVerifier` with pinned model and policy commitments.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| [`erc/erc-draft.md`](erc/erc-draft.md) | Submission-ready EIP-1 / `eipw` Draft ERC specification (`209` lines) |
-| [`erc/ethereum-magicians-post.md`](erc/ethereum-magicians-post.md) | Standalone Fellowship of Ethereum Magicians discussion starter |
-| [`erc/companion-notes.md`](erc/companion-notes.md) | Co-author brief, `ethereum/ERCs` PR checklist, Sekisho mapping, and five open design questions |
 | [`src/VerifiableInference.sol`](src/VerifiableInference.sol) | Normative Solidity `^0.8.20` enums, `InferenceClaim`, `InferenceClaims` library, and ERC-165 interfaces |
 | [`src/reference/`](src/reference/) | Modular reference contracts: `ZkVmWrappedVerifier`, `Eip712SignerVerifier`, `AsyncSettlementVerifier`, and `ReferenceWithdrawalGate` |
 | [`test/`](test/) | Offline Foundry unit, negative-control, fuzz, and stateful invariant (`S1` to `S5`) suites |
-| [`docs/research-systems.md`](docs/research-systems.md) | Quantitative EVM calldata, EIP-7623, EIP-7825, EIP-4844 blob, and scalar-field derivations |
-| [`docs/research-landscape.md`](docs/research-landscape.md) | EIP-1/`eipw` rules, ERC-7007/8004/7992 comparisons, and empirical zkML/zkVM/opML/TEE benchmarks |
-| [`scripts/check_hygiene.py`](scripts/check_hygiene.py) | Deterministic check for dashes, smart quotes, relative links, and `eipw` structure |
+| [`docs/assets/viag-architecture.svg`](docs/assets/viag-architecture.svg) | Architecture diagram of claim hashing, verifier interfaces, and action gating |
+| [`scripts/check_hygiene.py`](scripts/check_hygiene.py) | Deterministic check for dashes, smart quotes, banned phrases, and relative links |
 
 ## Development
 
