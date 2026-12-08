@@ -8,9 +8,9 @@ Discourse posting metadata (do not paste this block into the post body):
 
 ## Post body
 
-While building [Sekisho](https://github.com/Lucid-Computing/sekisho), a proof-gated withdrawal checkpoint for an L1 rollup bridge, I realized Ethereum has no shared contract interface for verifying offchain ML inference. Contracts are starting to use model outputs to screen bridge withdrawals, gate [ERC-7579](https://eips.ethereum.org/EIPS/eip-7579) smart account executions, settle agentic escrows, and back [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) validation modules. Right now every team either trusts an offchain signer or writes one-off glue for a single proof system.
+Smart contracts are starting to use offchain ML verdicts to screen bridge withdrawals, gate [ERC-7579](https://eips.ethereum.org/EIPS/eip-7579) smart account executions, settle agentic escrows, and back [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) validation modules. Ethereum still has no shared contract interface for verifying those inferences, so every team either trusts an offchain signer or writes one-off glue for a single proof system.
 
-I drafted this ERC ([`viag-erc`](https://github.com/AbdelStark/viag-erc)) to define a small verification boundary that does not lock contracts into a specific model or proving system. I am posting it here to work through the design with Gabriel Fior (`@gabrielfior`) and anyone building zkML, zkVM, optimistic ML, TEE, or agent protocols.
+I drafted this ERC ([`viag-erc`](https://github.com/AbdelStark/viag-erc)) to define a small verification boundary that does not lock contracts into a specific model or proving system. The design grew out of [Sekisho](https://github.com/Lucid-Computing/sekisho), a prototype project we built for a proof-gated L1 rollup bridge withdrawal checkpoint. I am posting the draft here to work through the spec with Gabriel Fior (`@gabrielfior`) and anyone building zkML, zkVM, optimistic ML, TEE, or agent protocols.
 
 ### Where existing proposals fall short
 
@@ -22,15 +22,13 @@ Closer to direct verification, [ERC-7992](https://eips.ethereum.org/EIPS/eip-799
 
 ### Mainnet constraints
 
-In Sekisho we looked at what it takes to bring a frontier-model inference proof onchain. [FlashProve](https://github.com/anthropics/FlashProve/tree/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c) proves exact-match greedy token outputs for Llama 4 Maverick (400B MoE) on a single H100 GPU, emitting an `18.78 MB` (`18,780,000`-byte) proof that takes `~21` seconds and `3.53 GB` of RAM to verify on one CPU thread. [Lagrange DeepProve](https://github.com/Lagrange-Labs/deep-prove) produces `~10.7 MiB` proofs for GPT-2 and `~27 MiB` for Gemma 3 at `512` tokens. Put those sizes next to Ethereum mainnet limits and a single synchronous verification interface breaks down fast.
+While building the Sekisho prototype, we looked at what it takes to bring a frontier-model inference proof onchain. [FlashProve](https://github.com/anthropics/FlashProve/tree/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c) proves exact-match greedy token outputs for Llama 4 Maverick (400B MoE) on a single H100 GPU, emitting an `18.78 MB` (`18,780,000`-byte) proof that takes `~21` seconds and `3.53 GB` of RAM to verify on one CPU thread. [Lagrange DeepProve](https://github.com/Lagrange-Labs/deep-prove) produces `~10.7 MiB` proofs for GPT-2 and `~27 MiB` for Gemma 3 at `512` tokens. Put those sizes next to Ethereum mainnet limits and a single synchronous verification interface breaks down fast.
 
 Calldata hits hard gas and size ceilings first. [EIP-2028](https://eips.ethereum.org/EIPS/eip-2028) prices calldata at `4` gas per zero byte and `16` gas per non-zero byte. [EIP-7623](https://eips.ethereum.org/EIPS/eip-7623) adds a floor of `10` gas per token (`tokens = zero_bytes + 4 * nonzero_bytes`), which comes out to `40` gas per non-zero byte whenever execution gas falls below `24 * nonzero_bytes + 6 * zero_bytes`. Combine that with [EIP-7825](https://eips.ethereum.org/EIPS/eip-7825)'s `2^24 = 16,777,216` single-transaction gas cap and one transaction holds at most `418,905` non-zero calldata bytes (`409.09 KiB`). Public `devp2p` gossip already drops RLP transactions above `131,072` bytes (`128 KiB`), and [EIP-7934](https://eips.ethereum.org/EIPS/eip-7934) caps RLP execution blocks at `8 MiB`. Posting an `18.78 MB` proof in calldata would burn `187.8M` gas even if every byte were zero (`11.19x` EIP-7825), or `751.2M` gas if non-zero (`44.78x`), before a single opcode runs.
 
 [EIP-4844](https://eips.ethereum.org/EIPS/eip-4844) and [EIP-7594](https://eips.ethereum.org/EIPS/eip-7594) blobs do not give you direct EVM verification either. Each blob holds `4,096` BLS12-381 elements (`131,072` B gross, `126,976` B at `31` B/element, max `6` blobs/tx) and prunes after `4,096` epochs (`1,572,864` s, or `18.20` days). `BLOBHASH` (`0x49`) exposes only a 32-byte commitment, and opening all `4,096` elements through the KZG point evaluation precompile (`0x0a`, `50,000` gas per call) would cost `204,800,000` gas (`12.21x` EIP-7825). Blobs fit optimistic bisection data availability within `< 18.20` days or batched KZG-to-SNARK equivalence, not direct Solidity verification loops.
 
 Floating-point math creates a separate failure mode. IEEE 754 matrix multiplications on GPUs are not associative across thread tiles and batch sizes. If quantization scales, lookup bit-widths ([EZKL](https://github.com/zkonduit/ezkl)), or greedy exact-match decoding rules (FlashProve) stay outside the claim digest, two verifiers can disagree on the same `(model, input, output)` tuple.
-
-Proving is also slow, and provers can go offline. Direct circuits, [Modulus Remainder](https://eprint.iacr.org/2026/1038) GKR proofs, [Giza LuminAIR](https://github.com/gizatechxyz/luminair) Circle STARKs, [ORA opML](https://arxiv.org/abs/2401.17555) assertions, and recursive [Succinct SP1](https://github.com/succinctlabs/sp1-contracts) or [RISC Zero](https://github.com/risc0/risc0-ethereum) Groth16 wrappers take seconds to GPU-hours against `12`-second Ethereum slots. Any offchain prover can stall or censor verdicts it does not like.
 
 Here is how current verification routes compare on L1 (`100%` non-zero payload bytes, `tokens = 4 * N`, `txGas = 21,000 + max(4 * tokens + exec, 10 * tokens)` before outer ABI framing):
 
@@ -97,21 +95,11 @@ interface IInferenceVerifier is IERC165 {
 
 #### 4. Proof-gated consumer safety (`IInferenceActionGate`, `0x3aa454ab`)
 
-Proof verification is only half the job when a contract gates bridge withdrawals or smart account executions on offchain inference. `IInferenceActionGate` turns four state-machine rules we needed in Sekisho into an optional interface:
+Proof verification is only half the job when a contract gates bridge withdrawals or smart account executions on offchain inference. `IInferenceActionGate` turns four state-machine rules we ran into in the Sekisho prototype into an optional interface:
 
 - Queueing snapshots `inputCommitment` from contract state and reserves queued liabilities, so intra-block balance shifts, split drains, and BPE tokenization quirks cannot skew what the model evaluates.
 - `settleAction(actionId, output, evidence)` is permissionless before `deadline = queuedAt + gracePeriod`, with replay protection keyed on `actionId` state or `claimDigest` rather than malleable proof bytes.
 - After `deadline`, anyone can call `triggerFallback(actionId)` (preserving at least `minReviewPeriod` on review locks), so a crashed or censoring GPU prover can never freeze user funds permanently.
 - Updates to the verifier, model, or policy require `configDelay > 0` and increment `configEpoch`, keeping already-queued actions bound to the config active when they entered the queue.
 
-### What an inference proof does not prove
-
-A valid `InferenceClaim` proof only tells you the committed model produced that output from that input under that numerical policy. It says nothing about statistical recall or precision, whether onchain features capture every exploit vector, or whether an attacker with public weights tested candidate transactions offline until finding one that scores clean. In Sekisho's bridge gate, the model only controls withdrawal speed: `CLEAN` pays out right away, while `SUSPICIOUS` or prover silence triggers a 7-day human review lock. The model never holds unconditional custody.
-
-### Open questions for feedback
-
-1. Verifier builders (EZKL, SP1, RISC Zero, DeepProve, Remainder, Giza, ORA, TEE providers): does `(bytes32 claimDigest, bytes calldata evidence) -> (bool valid, AssuranceClass assurance)` fit your onchain verifier without extra adapter storage?
-2. Should slashable restaked operator committees without a pre-settlement fraud-proof window stay under `SignerAttested (5)`, or get their own `StakeAttested` enum value separate from `Optimistic (3)`?
-3. For ERC-8004 validator authors and ERC-7579 hook authors: should optional `IInferenceActionGate` live inside this ERC alongside `IInferenceVerifier`, or move into a companion ERC?
-4. When an ERC-8004 `validatorAddress` wraps `IInferenceVerifier`, is storing `claimDigest` in `responseHash` and `bytes32(uint256(assurance))` in `tag` enough for indexers, or should `tag` pack `(uint8 assurance, address verifier, bytes11 policyPrefix)`?
-5. Are there confidential zkML action-gating cases where even a 1-byte branching selector in `settleAction(actionId, bytes output, bytes evidence)` leaks too much, making a commitment-only overload necessary?
+The full draft, reference contracts, and Foundry tests are in [`viag-erc`](https://github.com/AbdelStark/viag-erc). Comments, pushback, and edge cases from verifier or consumer teams are welcome below.
