@@ -650,7 +650,7 @@ contract VerifiableInferenceTest is TestBase {
 
         vm.warp(vm.getBlockTimestamp() + 7 days);
         (bool vGood, AssuranceClass aGood) = asyncVerifier.verifyInference(claimOpt, "");
-        assertTrue(vGood && aGood == AssuranceClass.Optimistic, "optimistic settlement");
+        assertTrue(vGood && aGood == AssuranceClass.SignerAttested, "bonded settlement");
 
         uint256 asserterBefore = asserter.balance;
         asyncVerifier.finalizeOptimistic(claimOpt);
